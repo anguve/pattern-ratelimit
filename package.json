@@ -1,0 +1,82 @@
+{
+  "name": "pattern-ratelimit",
+  "version": "2.4.0",
+  "description": "Advanced rate limiter that detects automated clients pretending to be human by finding statistical patterns (fixed intervals, repeating cycles, low entropy, 24/7 activity) in request timing.",
+  "keywords": [
+    "rate-limit",
+    "ratelimit",
+    "bot-detection",
+    "anti-bot",
+    "security",
+    "express",
+    "redis",
+    "typescript"
+  ],
+  "author": "Andres Gutierrez Velez <sr.willardkraft@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anguve/pattern-ratelimit.git"
+  },
+  "homepage": "https://github.com/anguve/pattern-ratelimit#readme",
+  "bugs": {
+    "url": "https://github.com/anguve/pattern-ratelimit/issues"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "CHANGELOG.md",
+    "ratelimit.config.example.json",
+    "ratelimit.config.schema.json"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "docs": "typedoc",
+    "docs:check": "typedoc --emit none --treatValidationWarningsAsErrors",
+    "docs:audit": "node scripts/check-jsdoc.mjs",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "demo": "tsx examples/simulate.ts",
+    "start:example": "tsx examples/http-server.ts",
+    "prepublishOnly": "npm run clean && npm run typecheck && npm run lint && npm run test:coverage && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "jest": "^30.5.2",
+    "prettier": "^3.10.3",
+    "ts-jest": "^29.4.16",
+    "tsx": "^4.23.18",
+    "typedoc": "^0.28.20",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.79.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

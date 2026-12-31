@@ -1,0 +1,155 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "pattern-ratelimit configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "allowlist": {
+      "description": "IPs, CIDR ranges (10.0.0.0/8, 2001:db8::/32) or keys that are never limited nor analysed.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "exemptRoutes": {
+      "description": "Endpoints that are never limited nor analysed: '[METHOD ]/path' with * (one segment) and ** (any), or 're:<regex>'.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "ipv6SubnetBits": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 128
+    },
+    "stateTtlMs": {
+      "$ref": "#/definitions/duration"
+    },
+    "rateLimit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "windowMs": {
+          "$ref": "#/definitions/duration"
+        },
+        "maxRequests": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "blockDurationMs": {
+          "$ref": "#/definitions/duration"
+        },
+        "maxBlockDurationMs": {
+          "$ref": "#/definitions/duration"
+        },
+        "strikeDecayMs": {
+          "$ref": "#/definitions/duration"
+        }
+      }
+    },
+    "routeLimits": {
+      "description": "Per-endpoint limits. The first matching rule applies; exceeding it blocks only those endpoints.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["route", "maxRequests", "window"],
+        "properties": {
+          "route": {
+            "description": "Endpoint pattern(s): '[METHOD ]/path', * (one segment), ** (any), 're:<regex>'.",
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maxRequests": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "window": {
+            "$ref": "#/definitions/duration"
+          },
+          "blockDuration": {
+            "$ref": "#/definitions/duration"
+          },
+          "maxBlockDuration": {
+            "$ref": "#/definitions/duration"
+          },
+          "strikeDecay": {
+            "$ref": "#/definitions/duration"
+          },
+          "detection": {
+            "type": "boolean",
+            "description": "Run bot detection on these endpoints (default true)."
+          }
+        }
+      }
+    },
+    "detection": {
+      "description": "Any DetectionConfig field (see README). scanning.probePatterns are strings (case-insensitive regexes).",
+      "type": "object"
+    },
+    "middleware": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "trustedProxyCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trackRoutes": {
+          "type": "boolean"
+        },
+        "trackResponses": {
+          "type": "boolean"
+        },
+        "standardHeaders": {
+          "type": "boolean"
+        },
+        "statusCode": {
+          "type": "integer",
+          "minimum": 400,
+          "maximum": 599
+        },
+        "failOpen": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "duration": {
+      "description": "Milliseconds, or a duration such as \"500ms\", \"30s\", \"1m\", \"1h30m\", \"7d\".",
+      "oneOf": [
+        {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        {
+          "type": "string",
+          "pattern": "^\\s*(\\d+|(\\d+(\\.\\d+)?\\s*(ms|s|m|h|d|w)\\s*)+)$"
+        }
+      ]
+    }
+  }
+}

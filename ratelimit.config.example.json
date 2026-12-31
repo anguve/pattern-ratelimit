@@ -1,0 +1,74 @@
+{
+  "$schema": "./ratelimit.config.schema.json",
+  "allowlist": [
+    "127.0.0.1",
+    "::1",
+    "10.0.0.0/8",
+    "192.168.0.0/16",
+    "2001:db8::/32",
+    "service:internal-billing"
+  ],
+  "exemptRoutes": [
+    "GET /health",
+    "GET /healthz",
+    "GET /metrics",
+    "/static/**",
+    "GET /favicon.ico",
+    "POST /webhooks/*"
+  ],
+  "rateLimit": {
+    "windowMs": "1m",
+    "maxRequests": 120,
+    "blockDurationMs": "1m",
+    "maxBlockDurationMs": "1d"
+  },
+  "routeLimits": [
+    {
+      "name": "login",
+      "route": "POST /login",
+      "maxRequests": 6,
+      "window": "1m",
+      "blockDuration": "5m",
+      "maxBlockDuration": "1h"
+    },
+    {
+      "name": "password-reset",
+      "route": ["POST /password/reset", "POST /password/forgot"],
+      "maxRequests": 3,
+      "window": "15m"
+    },
+    {
+      "name": "search",
+      "route": "GET /search",
+      "maxRequests": 30,
+      "window": "1m"
+    },
+    {
+      "name": "public-api",
+      "route": "/api/**",
+      "maxRequests": 60,
+      "window": "1m"
+    },
+    {
+      "name": "exports",
+      "route": "POST /reports/*/export",
+      "maxRequests": 5,
+      "window": "1h",
+      "detection": false
+    }
+  ],
+  "detection": {
+    "challengeThreshold": 0.6,
+    "blockThreshold": 0.85,
+    "routeFocus": {
+      "ignoreRoutes": ["GET /api/notifications"]
+    }
+  },
+  "middleware": {
+    "trustedProxyCount": 1,
+    "trackRoutes": true,
+    "trackResponses": true,
+    "failOpen": true
+  },
+  "stateTtlMs": "7d"
+}
